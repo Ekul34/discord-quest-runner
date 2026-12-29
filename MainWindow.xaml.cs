@@ -219,11 +219,51 @@ internal sealed partial class MainWindow : Window
     {
         // It can also be switched off in Task Manager while the app is open.
         StartWithWindows.IsChecked = StartupEntry.IsEnabled;
+        SignOutButton.IsEnabled = _settings.SignedIn;
         SettingsPanel.Visibility = Visibility.Visible;
         SettingsDone.Focus();
     }
 
     private void OnSettingsClose(object sender, RoutedEventArgs e) => SettingsPanel.Visibility = Visibility.Collapsed;
+
+    private async void OnSignOutClick(object sender, RoutedEventArgs e)
+    {
+        SettingsPanel.Visibility = Visibility.Collapsed;
+        const string text = "Quests stop until you sign in again. Their progress is kept, and your own Discord is not changed.\n\n"
+            + "To use a different account, switch to it in your browser first, because Start can sign you in from there.";
+        if (!await AskAsync("Sign this app out of Discord?", text, "Sign out"))
+        {
+            return;
+        }
+
+        await StopAsync();
+        while (_refreshing)
+        {
+            await Task.Delay(50);
+        }
+
+        // Keeps the timer from opening or closing Discord halfway through.
+        _refreshing = true;
+        try
+        {
+            await _runner.SignOutAsync();
+            _problem = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _problem = $"Could not delete all of the sign-in. {ex.Message}";
+            WriteLog(_problem);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+
+        _quests = [];
+        _cardsById.Clear();
+        _plannedIds.Clear();
+        ShowQuests();
+    }
 
     /// <summary>Opens the Quests page in the user's own Discord. Discord has no link to a single quest.</summary>
     private void OnRowClick(object sender, RoutedEventArgs e)
@@ -497,7 +537,9 @@ internal sealed partial class MainWindow : Window
                 $"{q.Name}\n{TimeText.Rough(TimeSpan.FromSeconds(SecondsLeft(q)))} {(q.Id == _live?.Id ? "left" : "to run")}")),
         ], isPaused: _live is null);
         var earned = finished.Sum(q => q.Orbs);
-        OverallText.Text = $"{finished.Length} of {FormatCount(finished.Length + planned.Length)}  \u00B7  {earned:N0} of {earned + planned.Sum(q => q.Orbs):N0} orbs";
+        var total = earned + planned.Sum(q => q.Orbs);
+        OverallText.Text = $"{finished.Length} of {FormatCount(finished.Length + planned.Length)}"
+            + (total > 0 ? $"  \u00B7  {earned:N0} of {total:N0} orbs" : "");
         OverallFinish.Text = planned.Length == 0 ? "All finished" : $"{TimeText.Rough(left)} left";
     }
 

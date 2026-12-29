@@ -17,7 +17,7 @@ Get `DiscordQuestRunner.exe` from the [latest release](https://github.com/Ekul34
 ## Using it
 
 1. Run the app and press **Start**.
-2. The first time, sign in to the Discord window that opens. You only do this once.
+2. The first time, Discord opens a page in your browser. If you are signed in to Discord there, it signs the app in for you. Allow it if your browser asks. If not, a Discord window opens for you to sign in. You only do this once.
 3. When a quest finishes you get a notification. Claim it in your own Discord.
 
 Closing the window keeps the app in the tray. Click a quest to open the Quests page in Discord.
@@ -30,6 +30,7 @@ In **Settings** you can:
 - check for new quests every hour
 - pause while you play a real game (on by default)
 - open the app in the tray when Windows starts
+- sign the app out of Discord, which also deletes its sign-in from your PC. To use a different account, switch to it in your browser before you press **Start** again
 
 <img src="docs/settings.png" alt="The Settings panel" width="600">
 

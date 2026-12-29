@@ -12,6 +12,7 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
     private static readonly TimeSpan StartRetryDelay = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan AnswerLimit = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan OpenLimit = TimeSpan.FromSeconds(90);
+    private static readonly TimeSpan BrowserCheckLimit = TimeSpan.FromSeconds(20);
     private static readonly string EngineScript = LoadEngineScript();
 
     private readonly Dictionary<string, string> _failures = [];
@@ -114,19 +115,49 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
         }
     }
 
+    /// <summary>Signs the hidden copy of Discord out and deletes its data. The app's own settings are kept.</summary>
+    public async Task SignOutAsync()
+    {
+        await _openLock.WaitAsync();
+        try
+        {
+            settings.SignedIn = false;
+            settings.Save();
+            var endedByDiscord = false;
+            try
+            {
+                endedByDiscord = IsConnected && await Client.EvaluateAsync<bool>($"{Engine}.signOut()", CancellationToken.None, awaitPromise: true);
+            }
+            catch (CdpException)
+            {
+                // Deleting the data below still signs this PC out.
+            }
+
+            await discord.DeleteDataAsync();
+            Log?.Invoke(endedByDiscord ? "Signed out." : "Signed out on this PC. Discord could not be told, so it may still be listed under Devices in your Discord settings.");
+        }
+        finally
+        {
+            _openLock.Release();
+        }
+    }
+
     private async Task SignInAsync(CancellationToken ct)
     {
         var giveUpAt = DateTimeOffset.UtcNow + OpenLimit;
         var isSigningIn = false;
+        DateTimeOffset? checkingBrowserSince = null;
         EngineState? state = null;
         while (true)
         {
             string? path = null;
+            var hasSignInForm = false;
             try
             {
                 if (await ConnectAsync(ct))
                 {
                     path = await Client.EvaluateAsync<string>("location.pathname", ct);
+                    hasSignInForm = await Client.EvaluateAsync<bool>("!!document.querySelector('input[type=\"password\"]')", ct);
                     state = await Client.EvaluateAsync<EngineState>(EngineScript, ct);
                 }
             }
@@ -147,7 +178,14 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
 
             if (path is not null && (path.StartsWith("/login", StringComparison.Ordinal) || path.StartsWith("/register", StringComparison.Ordinal)))
             {
-                if (!isSigningIn)
+                // Discord first opens a page in the user's browser, which can sign it in. It shows its own form if that fails.
+                if (checkingBrowserSince is null)
+                {
+                    checkingBrowserSince = DateTimeOffset.UtcNow;
+                    Waiting?.Invoke(new("Checking your browser", "If you are signed in to Discord there, it can sign you in here too. Allow it if your browser asks."));
+                }
+
+                if (!isSigningIn && (hasSignInForm || DateTimeOffset.UtcNow - checkingBrowserSince > BrowserCheckLimit))
                 {
                     isSigningIn = true;
                     discord.Show();

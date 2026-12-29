@@ -2,7 +2,7 @@
 // https://gist.github.com/aamiaa/204cd9d42013ded9faf646fae7f89fbb
 // Modified December 2026: reworked to run one quest at a time under the control of the desktop app.
 (() => {
-	const version = 7;
+	const version = 8;
 	if (window.__questRunner?.version === version) return {ready: true, missing: []};
 	window.__questRunner?.stop();
 	if (typeof webpackChunkdiscord_app === "undefined") return {ready: false, missing: ["module loader"]};
@@ -176,6 +176,9 @@
 			FluxDispatcher.dispatch({type: "NOTIFICATIONS_SET_DESKTOP_TYPE", desktopType: "NEVER"});
 			return true;
 		},
+
+		// Ends the sign-in on Discord's side too, so it does not stay active on the account.
+		signOut: () => api.post({url: "/auth/logout", body: {provider: null, voip_provider: null}}).then(() => true, () => false),
 
 		suspendedUntil: () => QuestsStore.questAccessSuspendedUntil ?? null,
 

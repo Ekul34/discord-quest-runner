@@ -96,6 +96,24 @@ internal sealed partial class BackgroundDiscord : IDisposable
         _process = null;
     }
 
+    /// <summary>Closes the copy and deletes its sign-in and everything else it has saved.</summary>
+    public async Task DeleteDataAsync()
+    {
+        Stop();
+        for (var i = 0; Directory.Exists(DataFolder); i++)
+        {
+            try
+            {
+                Directory.Delete(DataFolder, recursive: true);
+            }
+            catch (Exception e) when (i < 20 && e is IOException or UnauthorizedAccessException)
+            {
+                // Its files stay in use for a moment after it closes.
+                await Task.Delay(250);
+            }
+        }
+    }
+
     public void Dispose()
     {
         Stop();

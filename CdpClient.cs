@@ -55,9 +55,9 @@ internal sealed class CdpClient : IAsyncDisposable
         return client;
     }
 
-    public async Task<T?> EvaluateAsync<T>(string expression, CancellationToken ct)
+    public async Task<T?> EvaluateAsync<T>(string expression, CancellationToken ct, bool awaitPromise = false)
     {
-        var reply = await SendAsync("Runtime.evaluate", new { expression, returnByValue = true }, ct);
+        var reply = await SendAsync("Runtime.evaluate", new { expression, returnByValue = true, awaitPromise }, ct);
         if (reply.TryGetProperty("exceptionDetails", out var details))
         {
             var message = details.TryGetProperty("exception", out var ex) && ex.TryGetProperty("description", out var description)
