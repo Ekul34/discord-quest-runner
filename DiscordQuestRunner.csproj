@@ -14,7 +14,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The advice in WFO0003 is for Windows Forms windows. This window is WPF, which reads its scaling mode from the manifest. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
-    <Version>0.2.2</Version>
+    <Version>0.2.3</Version>
     <!-- "dotnet publish" makes one portable exe with .NET included. Not compressed, as that would use much more memory. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>

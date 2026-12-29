@@ -105,6 +105,11 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
                 return;
             }
 
+            if (!settings.SignedIn)
+            {
+                await ClearUnfinishedSignInAsync();
+            }
+
             discord.Start();
             await SignInAsync(ct);
         }
@@ -112,6 +117,36 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
         {
             Waiting?.Invoke(null);
             _openLock.Release();
+        }
+    }
+
+    /// <summary>Discord only checks the user's browser for a sign-in once, and remembers that it has. Starting afresh makes it check again.</summary>
+    private async Task ClearUnfinishedSignInAsync()
+    {
+        try
+        {
+            await discord.DeleteDataAsync();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The user can still sign in to the Discord window.
+        }
+    }
+
+    /// <summary>
+    /// Shows Discord's window. Discord has to be told as well, or it takes itself to be hidden and leaves the window blank.
+    /// Returns false if it could not be told.
+    /// </summary>
+    private async Task<bool> ShowDiscordAsync(CancellationToken ct)
+    {
+        discord.Show();
+        try
+        {
+            return await Client.EvaluateAsync<bool>("(DiscordNative.window.showInactive(), true)", ct);
+        }
+        catch (CdpException)
+        {
+            return false;
         }
     }
 
@@ -185,10 +220,16 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
                     Waiting?.Invoke(new("Checking your browser", "If you are signed in to Discord there, it can sign you in here too. Allow it if your browser asks."));
                 }
 
-                if (!isSigningIn && (hasSignInForm || DateTimeOffset.UtcNow - checkingBrowserSince > BrowserCheckLimit))
+                if (!isSigningIn && (hasSignInForm || DateTimeOffset.UtcNow - checkingBrowserSince > BrowserCheckLimit) && await ShowDiscordAsync(ct))
                 {
                     isSigningIn = true;
-                    discord.Show();
+                    if (settings.SignedIn)
+                    {
+                        // Discord has signed the user out, so the next start should be a fresh one.
+                        settings.SignedIn = false;
+                        settings.Save();
+                    }
+
                     const string message = "Sign in to the Discord window that just opened. You only need to do this once.";
                     Log?.Invoke(message);
                     NeedsUser?.Invoke("Sign in to Discord", message);
@@ -574,7 +615,7 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
                 _startsPausedUntil = DateTimeOffset.MaxValue;
                 var message = $"Discord is asking for a captcha to start {quest.Name}. Please solve it in the window that just opened.";
                 Log?.Invoke(message);
-                discord.Show();
+                await ShowDiscordAsync(ct);
                 NeedsUser?.Invoke("Solve a captcha", message);
                 return false;
             }
