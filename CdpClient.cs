@@ -87,10 +87,11 @@ internal sealed class CdpClient : IAsyncDisposable
         await ValueTask.CompletedTask;
     }
 
+    // Discord opens on its old address, discordapp.com, until someone has signed in.
     private static bool IsDiscordApp(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && uri.Scheme == Uri.UriSchemeHttps
-        && (uri.Host == "discord.com" || uri.Host.EndsWith(".discord.com", StringComparison.Ordinal));
+        && (uri.Host is "discord.com" or "discordapp.com" || uri.Host.EndsWith(".discord.com", StringComparison.Ordinal));
 
     private async Task<JsonElement> SendAsync(string method, object parameters, CancellationToken ct)
     {

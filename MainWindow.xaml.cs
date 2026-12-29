@@ -372,7 +372,7 @@ internal sealed partial class MainWindow : Window
                 }
             }
 
-            if (_runner.IsConnected)
+            if (_runner is { IsConnected: true, IsOpening: false })
             {
                 await _runner.RefreshAsync(CancellationToken.None);
             }

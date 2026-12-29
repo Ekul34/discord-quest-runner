@@ -29,6 +29,9 @@ internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discor
 
     public bool IsConnected => _client is { IsConnected: true };
 
+    /// <summary>True while Discord is loading or the user is signing in, when there are no quests to read yet.</summary>
+    public bool IsOpening => _openLock.CurrentCount == 0;
+
     /// <summary>True while waiting for the next hourly check, when Discord does not have to be open.</summary>
     public bool IsIdle { get; private set; }
 
