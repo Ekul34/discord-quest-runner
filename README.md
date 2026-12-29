@@ -5,6 +5,15 @@ A Windows tray app that accepts and completes Discord quests. You claim the rewa
 > [!CAUTION]
 > Automating quests breaks Discord's terms. Discord has been suspending quest access for it since August 2026, and can mark your account standing. Use it at your own risk.
 
+![The app with six quests waiting to run](docs/quests.png)
+
+## Download
+
+Get `DiscordQuestRunner.exe` from the [latest release](https://github.com/Ekul34/discord-quest-runner/releases/latest). There is nothing to install: keep it in any folder and open it.
+
+- It needs 64-bit Windows and the classic Discord app.
+- The app is not signed, so Windows may say it protected your PC. To open it anyway, click **More info**, then **Run anyway**.
+
 ## Using it
 
 1. Run the app and press **Start**.
@@ -21,6 +30,8 @@ In **Settings** you can:
 - check for new quests every hour
 - pause while you play a real game (on by default)
 - open the app in the tray when Windows starts
+
+<img src="docs/settings.png" alt="The Settings panel" width="600">
 
 ## How it works
 
