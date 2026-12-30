@@ -12,7 +12,7 @@ internal sealed class AppSettings
     private static string FilePath => Path.Combine(Folder, "settings.json");
 
     public bool OrbsOnly { get; set; } = true;
-    public bool KeepChecking { get; set; }
+    public bool KeepChecking { get; set; } = true;
     public bool PauseForGames { get; set; } = true;
     public int CheckIntervalMinutes { get; set; } = 60;
 

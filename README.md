@@ -27,7 +27,7 @@ A part-done quest is finished first, then the rest run quickest first. One that 
 In **Settings** you can:
 
 - include quests that do not give orbs
-- check for new quests every hour
+- check for new quests every hour (on by default)
 - pause while you play a real game (on by default)
 - open the app in the tray when Windows starts
 - see which version you have and check for a newer one
