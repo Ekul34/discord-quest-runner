@@ -1,4 +1,4 @@
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.Quests;
 
 internal sealed record Quest(
     string Id,

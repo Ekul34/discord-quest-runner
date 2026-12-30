@@ -2,19 +2,16 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The advice in WFO0003 is for Windows Forms windows. This window is WPF, which reads its scaling mode from the manifest. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
-    <Version>0.2.3</Version>
+    <Version>0.2.4</Version>
+    <UpdateFeed>https://api.github.com/repos/Ekul34/discord-quest-runner/releases/latest</UpdateFeed>
     <!-- "dotnet publish" makes one portable exe with .NET included. Not compressed, as that would use much more memory. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
@@ -31,8 +28,15 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Using Include="System.IO" />
+    <Using Include="DiscordQuestRunner.App" />
+    <Using Include="DiscordQuestRunner.Discord" />
+    <Using Include="DiscordQuestRunner.Quests" />
+    <Using Include="DiscordQuestRunner.UI" />
     <Using Include="System.Net.Http" />
-    <EmbeddedResource Include="Inject\engine.js" LogicalName="engine.js" />
+    <EmbeddedResource Include="Discord\engine.js" LogicalName="engine.js" />
+    <InternalsVisibleTo Include="DiscordQuestRunner.Tests" />
+    <!-- Test builds can look somewhere else: dotnet publish src/DiscordQuestRunner -p:UpdateFeed=http://127.0.0.1:8099/latest -->
+    <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.App;
 
 /// <summary>Opens the app in the tray when the user signs in to Windows.</summary>
 internal static class StartupEntry

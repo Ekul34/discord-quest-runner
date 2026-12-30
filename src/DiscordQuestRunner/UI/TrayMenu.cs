@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.UI;
 
 /// <summary>Opens a menu at the cursor, kept inside the usable area of the screen the cursor is on.</summary>
 internal static partial class TrayMenu

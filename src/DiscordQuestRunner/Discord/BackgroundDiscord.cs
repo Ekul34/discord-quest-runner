@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.Discord;
 
 /// <summary>
 /// A second, hidden session of the classic Discord app, with its own sign-in, next to the user's own Discord.

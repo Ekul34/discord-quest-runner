@@ -1,4 +1,4 @@
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.Quests;
 
 /// <summary>Picks quests, starts them and follows them to completion. Claiming is always left to the user.</summary>
 internal sealed class QuestRunner(AppSettings settings, BackgroundDiscord discord) : IAsyncDisposable

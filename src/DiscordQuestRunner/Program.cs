@@ -10,6 +10,18 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // Started by the old version to replace it. No window is opened.
+        if (args is [Updater.ApplyOption, var target, var oldProcessId, .. var restartArguments])
+        {
+            Updater.Apply(target, int.Parse(oldProcessId), restartArguments);
+            return;
+        }
+
+        if (Updater.IsBeingApplied && !args.Contains(Updater.UpdatedOption) && !args.Contains(Updater.UndoneOption))
+        {
+            return;
+        }
+
         using var mutex = new Mutex(true, "DiscordQuestRunner", out var isFirst);
         using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "DiscordQuestRunner.Show");
         if (!isFirst)
@@ -41,6 +53,7 @@ internal static class Program
                 window.Show();
             }
 
+            window.BeginUpdates(args.Contains(Updater.UpdatedOption), args.Contains(Updater.UndoneOption));
             await window.BeginAsync(args.Contains("--start"), inTray);
         };
 

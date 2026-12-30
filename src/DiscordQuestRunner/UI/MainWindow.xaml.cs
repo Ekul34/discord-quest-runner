@@ -7,12 +7,11 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.UI;
 
 internal sealed partial class MainWindow : Window
 {
     private const int DwmUseImmersiveDarkMode = 20;
-    private const long MaxLogBytes = 1024 * 1024;
 
     private static readonly Color Green = Color.FromRgb(0x23, 0xA5, 0x5A);
     private static readonly Color Amber = Color.FromRgb(0xF0, 0xB2, 0x32);
@@ -52,6 +51,8 @@ internal sealed partial class MainWindow : Window
     private WaitReason? _waitingFor;
     private DateTime _deadlinesChecked;
     private string? _problem;
+    private AvailableUpdate? _update;
+    private CancellationTokenSource? _download;
     private bool _connecting;
     private bool _exiting;
     private bool _refreshing;
@@ -220,6 +221,8 @@ internal sealed partial class MainWindow : Window
         // It can also be switched off in Task Manager while the app is open.
         StartWithWindows.IsChecked = StartupEntry.IsEnabled;
         SignOutButton.IsEnabled = _settings.SignedIn;
+        VersionDetail.Text = _update is null ? "Checked each time the app opens." : $"Version {_update.Version} is available.";
+        ShowUpdate();
         SettingsPanel.Visibility = Visibility.Visible;
         SettingsDone.Focus();
     }
@@ -666,28 +669,17 @@ internal sealed partial class MainWindow : Window
 
     internal void WriteLog(string message)
     {
-        var line = $"{DateTime.Now:HH:mm:ss}  {message}{Environment.NewLine}";
-        LogBox.AppendText(line);
+        LogBox.AppendText(AppLog.Write(message));
         LogBox.ScrollToEnd();
-        try
-        {
-            Directory.CreateDirectory(AppSettings.Folder);
-            var file = new FileInfo(Path.Combine(AppSettings.Folder, "log.txt"));
-            if (file is { Exists: true, Length: > MaxLogBytes })
-            {
-                file.MoveTo(Path.Combine(AppSettings.Folder, "log.old.txt"), true);
-            }
-
-            File.AppendAllText(Path.Combine(AppSettings.Folder, "log.txt"), line);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // The log on screen is enough if the file is in use.
-        }
     }
 
     internal void ShowWindow()
     {
+        if (_exiting)
+        {
+            return;
+        }
+
         Show();
         if (WindowState == WindowState.Minimized)
         {

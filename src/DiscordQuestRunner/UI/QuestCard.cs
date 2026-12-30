@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.UI;
 
 /// <summary>What one quest row shows.</summary>
 internal sealed class QuestCard : INotifyPropertyChanged

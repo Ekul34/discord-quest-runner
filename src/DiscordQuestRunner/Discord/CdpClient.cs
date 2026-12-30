@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Net.WebSockets;
 using System.Text.Json;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.Discord;
 
 /// <summary>Minimal Chrome DevTools Protocol client for the Discord window.</summary>
 internal sealed class CdpClient : IAsyncDisposable

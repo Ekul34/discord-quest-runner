@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.UI;
 
 internal sealed record BarSegment(string Id, double Length, double Done, bool IsFinished, string Tip);
 

@@ -1,4 +1,4 @@
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.UI;
 
 /// <summary>Words every time in the app as a length of time, never as a clock time.</summary>
 internal static class TimeText

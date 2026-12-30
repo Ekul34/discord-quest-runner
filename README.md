@@ -30,9 +30,18 @@ In **Settings** you can:
 - check for new quests every hour
 - pause while you play a real game (on by default)
 - open the app in the tray when Windows starts
+- see which version you have and check for a newer one
 - sign the app out of Discord, which also deletes its sign-in from your PC. To use a different account, switch to it in your browser before you press **Start** again
 
 <img src="docs/settings.png" alt="The Settings panel" width="600">
+
+## Updating
+
+The app asks GitHub for a newer version when it opens, and once a day after that. If there is one, an **Update** button appears next to **Settings**. Nothing is downloaded until you press it.
+
+The download is checked against the fingerprint GitHub lists for it. The app then restarts into the new version, in the same place and with the same sign-in and settings. If the new version does not open, the old one is put back.
+
+If the app is in a folder it may not change, such as Program Files, it opens the download page instead.
 
 ## How it works
 
@@ -63,11 +72,22 @@ The PC is kept awake while a quest runs.
 Needs a .NET SDK that can target .NET 10.
 
 ```
-dotnet publish -c Release -o publish
+dotnet publish src/DiscordQuestRunner -c Release -o publish
 ```
 
-This makes `publish\DiscordQuestRunner.exe`, a single file that runs on its own from any folder. If it is set to open when Windows starts and you move it, open it once from its new place to update that.
+To run the tests, use `dotnet test`.
+
+Publishing makes `publish\DiscordQuestRunner.exe`, a single file that runs on its own from any folder. If it is set to open when Windows starts and you move it, open it once from its new place to update that.
+
+## Where things are
+
+- `src/DiscordQuestRunner/Discord`: runs the hidden Discord and the script that works inside it
+- `src/DiscordQuestRunner/Quests`: picks quests, accepts them and follows them to the end
+- `src/DiscordQuestRunner/UI`: the window, the quest list and the tray icon
+- `src/DiscordQuestRunner/App`: settings, the log, opening with Windows and updates
+- `tests`: checks for the running order, the wording of times and which updates are offered
+- `docs`: pictures for this page
 
 ## Licence and credit
 
-GPL-3.0. `Inject/engine.js` is derived from [CompleteDiscordQuest](https://gist.github.com/aamiaa/204cd9d42013ded9faf646fae7f89fbb) by aamiaa.
+GPL-3.0. `src/DiscordQuestRunner/Discord/engine.js` is derived from [CompleteDiscordQuest](https://gist.github.com/aamiaa/204cd9d42013ded9faf646fae7f89fbb) by aamiaa.

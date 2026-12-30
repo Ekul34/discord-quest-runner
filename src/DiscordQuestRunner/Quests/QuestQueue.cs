@@ -1,4 +1,4 @@
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.Quests;
 
 /// <summary>Decides the running order. The window uses it too, so the list always matches what will run.</summary>
 internal static class QuestQueue

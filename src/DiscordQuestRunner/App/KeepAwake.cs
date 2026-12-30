@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.App;
 
 /// <summary>Stops the PC going to sleep while a quest runs. The screen can still turn off.</summary>
 internal sealed partial class KeepAwake : IDisposable

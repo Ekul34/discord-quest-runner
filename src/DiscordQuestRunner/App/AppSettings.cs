@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace DiscordQuestRunner;
+namespace DiscordQuestRunner.App;
 
 internal sealed class AppSettings
 {
